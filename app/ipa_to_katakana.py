@@ -103,6 +103,7 @@ SINGLE_ROWS = {
     "r": ("リ", "ル", "レ", "ロ", "ラ"),
     "ɾ": ("ティ", "トゥ", "テ", "ト", "タ"),
     "h": ("ヒ", "フ", "ヘ", "ホ", "ハ"),
+    "ʔ": ("ッイ", "ッウ", "ッエ", "ッオ", "ッア"),
 }
 CODA = {
     "p": "プ",
@@ -286,49 +287,73 @@ def _parse(ipa: str) -> list[_Unit]:
     return units
 
 
+ONSET_OVERRIDES = {
+    ("k", "ɚ"): "コー",
+    ("k", "ɝ"): "コー",
+    ("ɡ", "ɚ"): "ゴー",
+    ("ɡ", "ɝ"): "ゴー",
+    ("g", "ɚ"): "ゴー",
+    ("g", "ɝ"): "ゴー",
+    ("k", "æ"): "キャ",
+    ("ɡ", "æ"): "ギャ",
+    ("g", "æ"): "ギャ",
+    ("ʃ", "ə"): "ショ",
+    ("ʒ", "ə"): "ジョ",
+    ("tʃ", "ə"): "チョ",
+    ("dʒ", "ə"): "ジョ",
+}
+GLIDE_BASE = {
+    "w": {
+        "i": "ウィ",
+        "ɪ": "ウィ",
+        "u": "ウ",
+        "ʊ": "ウ",
+        "e": "ウェ",
+        "ɛ": "ウェ",
+        "o": "ウォ",
+        "ɔ": "ウォ",
+        "ɜ": "ワー",
+        "ɚ": "ワー",
+        "ɝ": "ワー",
+        "a": "ワ",
+        "ɑ": "ワ",
+        "æ": "ワ",
+        "ə": "ワ",
+        "ʌ": "ワ",
+        "ɐ": "ワ",
+    },
+    "j": {
+        "i": "イ",
+        "ɪ": "イ",
+        "u": "ユ",
+        "ʊ": "ユ",
+        "e": "エ",
+        "ɛ": "エ",
+        "o": "ヨ",
+        "ɔ": "ヨ",
+        "a": "ヤ",
+        "ɑ": "ヤ",
+        "æ": "ヤ",
+        "ə": "ヤ",
+        "ʌ": "ヤ",
+        "ɐ": "ヤ",
+    },
+}
+
+
 def _render_single(consonant: str, vowel: str, long: bool = False) -> str:
-    if consonant in {"w", "j"}:
-        if consonant == "w":
-            reading = {
-                "i": "ウィ",
-                "ɪ": "ウィ",
-                "u": "ウ",
-                "ʊ": "ウ",
-                "e": "ウェ",
-                "ɛ": "ウェ",
-                "o": "ウォ",
-                "ɔ": "ウォ",
-                "ɜ": "ワー",
-                "ɚ": "ワー",
-                "ɝ": "ワー",
-                "a": "ワ",
-                "ɑ": "ワ",
-                "æ": "ワ",
-                "ə": "ワ",
-                "ʌ": "ワ",
-                "ɐ": "ワ",
-            }.get(vowel)
-            if reading is None:
-                reading = ("ウィ", "ウ", "ウェ", "ウォ", "ワ")[_vowel_index(vowel)]
+    if (consonant, vowel) in ONSET_OVERRIDES:
+        reading = ONSET_OVERRIDES[(consonant, vowel)]
+    elif consonant in GLIDE_BASE:
+        glide_reading = GLIDE_BASE[consonant].get(vowel)
+        if glide_reading is None:
+            if consonant == "w":
+                base = ("ウィ", "ウ", "ウェ", "ウォ", "ワ")
+            else:
+                base = ("イ", "ユ", "エ", "ヨ", "ヤ")
+            reading = base[_vowel_index(vowel)]
         else:
-            reading = {
-                "i": "イ",
-                "ɪ": "イ",
-                "u": "ユ",
-                "ʊ": "ユ",
-                "e": "エ",
-                "ɛ": "エ",
-                "o": "ヨ",
-                "ɔ": "ヨ",
-                "a": "ヤ",
-                "ɑ": "ヤ",
-                "æ": "ヤ",
-                "ə": "ヤ",
-                "ʌ": "ヤ",
-                "ɐ": "ヤ",
-            }.get(vowel)
-            if reading is None:
-                reading = ("イ", "ユ", "エ", "ヨ", "ヤ")[_vowel_index(vowel)]
+            reading = glide_reading
     elif consonant in {"tʃ", "dʒ"}:
         rows = {
             "tʃ": ("チ", "チュ", "チェ", "チョ", "チャ"),
@@ -339,16 +364,11 @@ def _render_single(consonant: str, vowel: str, long: bool = False) -> str:
         row = SINGLE_ROWS.get(consonant)
         if row is None:
             return ""
-        reading = row[_vowel_index(vowel)]
-    if vowel == "ɚ" and consonant in {"k", "ɡ", "g"}:
-        reading = "ゴー" if consonant in {"ɡ", "g"} else "コー"
-    elif vowel == "æ" and consonant in {"k", "ɡ", "g"}:
-        reading = "ギャ" if consonant in {"ɡ", "g"} else "キャ"
-    elif vowel == "ə" and consonant in {"ʃ", "ʒ", "tʃ", "dʒ"}:
-        reading = {"ʃ": "ショ", "ʒ": "ジョ", "tʃ": "チョ", "dʒ": "ジョ"}[consonant]
-    elif vowel in DIPHTHONGS and reading:
-        reading += VOWEL_KANA[vowel][1:]
-    elif vowel in {"ɚ", "ɝ"} and reading and not reading.endswith("ー"):
+        primary = vowel[0] if vowel in DIPHTHONGS else vowel
+        reading = row[_vowel_index(primary)]
+        if vowel in DIPHTHONGS:
+            reading += VOWEL_KANA[vowel][1:]
+    if vowel in {"ɚ", "ɝ"} and reading and not reading.endswith("ー"):
         reading += "ー"
     if long and reading and not reading.endswith("ー"):
         reading += "ー"
@@ -440,10 +460,7 @@ def _render_units(units: list[_Unit]) -> KanaConversion:
                 onset = ""
                 output += _render_vowel(unit)
             elif onset:
-                if onset == "ʔ":
-                    output += "ッ" + _render_vowel(unit)
-                else:
-                    output += _render_onset(onset, unit.symbol, unit.long) or _render_vowel(unit)
+                output += _render_onset(onset, unit.symbol, unit.long) or _render_vowel(unit)
                 onset = ""
             else:
                 output += _render_vowel(unit)
