@@ -8,4 +8,7 @@ pronouncing==0.3.0
 python-dotenv==1.0.1
 starlette==0.41.3
 torch==2.15.0+cpu
+transformers==4.46.3
+accelerate==1.1.1
+safetensors==0.4.5
 uvicorn[standard]==0.34.0

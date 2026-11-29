@@ -1,7 +1,7 @@
 import re
 from dataclasses import dataclass
 from threading import Lock
-from typing import Protocol, cast
+from typing import Any, Protocol, cast
 
 import httpx
 
@@ -26,6 +26,47 @@ class TranslationResult:
 
 _ROUTE_LOCK = Lock()
 _route: _ArgosRoute | None = None
+_HF_LOCK = Lock()
+_hf_tokenizer = None
+_hf_model = None
+_HF_MODEL_NAME = "Helsinki-NLP/opus-mt-ja-en"
+
+
+def _transformers_available() -> bool:
+    try:
+        import transformers  # noqa: F401
+    except ImportError:
+        return False
+    return True
+
+
+def _get_helsinki_model() -> tuple[Any, Any]:
+    global _hf_tokenizer, _hf_model
+    from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
+
+    with _HF_LOCK:
+        if _hf_tokenizer is None or _hf_model is None:
+            _hf_tokenizer = AutoTokenizer.from_pretrained(_HF_MODEL_NAME)
+            _hf_model = AutoModelForSeq2SeqLM.from_pretrained(_HF_MODEL_NAME)
+            _hf_model.eval()
+        return _hf_tokenizer, _hf_model
+
+
+def translate_with_helsinki(text: str) -> str:
+    import torch
+
+    tokenizer, model = _get_helsinki_model()
+    try:
+        inputs = tokenizer(text, return_tensors="pt", truncation=True, max_length=512)
+        with torch.no_grad():
+            output = model.generate(**inputs, max_new_tokens=256, num_beams=4)
+        translated = tokenizer.decode(output[0], skip_special_tokens=True)
+    except Exception as error:
+        raise TranslationError("オフライン翻訳に失敗しました。") from error
+    translated_text: str = str(re.sub(r"\s+", " ", translated).strip())
+    if not translated_text:
+        raise TranslationError("翻訳結果が空でした。入力文を変えてお試しください。")
+    return translated_text[:1].upper() + translated_text[1:]
 
 
 def ensure_argos_model(settings: Settings = SETTINGS) -> None:
@@ -166,14 +207,20 @@ class TranslationService:
 
     @property
     def provider(self) -> str:
-        return self._settings.translation_provider
+        if self._settings.deepl_api_key:
+            return "DeepL API"
+        if _transformers_available():
+            return "Helsinki-NLP/opus-mt-ja-en（オフライン）"
+        return "Argos Translate（オフライン）"
 
     @property
     def offline(self) -> bool:
-        return self._settings.translation_is_offline
+        return not bool(self._settings.deepl_api_key)
 
     def is_ready(self) -> bool:
         if self._settings.deepl_api_key:
+            return True
+        if _transformers_available():
             return True
         import argostranslate.package as package
 
@@ -191,6 +238,17 @@ class TranslationService:
                 provider=self.provider,
                 offline=False,
                 warnings=("DeepL による翻訳です。文脈上の意味は必要に応じて確認してください。",),
+            )
+        if _transformers_available():
+            translated = translate_with_helsinki(text)
+            return TranslationResult(
+                text=translated,
+                provider=self.provider,
+                offline=True,
+                warnings=(
+                    "Helsinki-NLP/opus-mt-ja-en によるオフライン翻訳です。"
+                    "固有名詞や専門用語は意味の確認をおすすめします。",
+                ),
             )
         ensure_argos_model(self._settings)
         translated = translate_with_argos(text, _get_argos_route())

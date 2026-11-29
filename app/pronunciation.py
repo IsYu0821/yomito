@@ -58,7 +58,7 @@ class PronunciationService:
                 )
             except RuntimeError as error:
                 raise PronunciationError("発音を解析できませんでした。") from error
-        conversion = _convert(ipa)
+        conversion = _convert(_normalize_ipa_for_reading(ipa))
         unknown_words, heteronyms = _audit_words(text)
         return PronunciationResult(
             ipa=ipa,
@@ -72,6 +72,10 @@ class PronunciationService:
             unknown_words=unknown_words,
             heteronyms=heteronyms,
         )
+
+
+def _normalize_ipa_for_reading(ipa: str) -> str:
+    return re.sub(r"\.(?=[^\s])", " ", ipa)
 
 
 def _convert(ipa: str) -> KanaConversion:
