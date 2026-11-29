@@ -3,107 +3,68 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="日本語を英語に翻訳し、発音記号から作ったカタカナ読みを同時に表示します。">
-  <meta name="theme-color" content="#f5f3ed">
-  <title>ヨミト｜翻訳とカタカナ読みを、ひと目に。</title>
+  <meta name="description" content="日本語を英語に翻訳し、カタカナ読みを一緒に表示します。">
+  <meta name="theme-color" content="#fafaf7">
+  <title>ヨミト｜英語とカタカナ読み</title>
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/static/styles.css">
   <script src="/static/app.js" defer></script>
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="/" aria-label="ヨミト ホーム">
-      <span class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 32 32" fill="none"><path d="M6 7.5h20v14H16l-6 4v-4H6v-14Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M11 13h10M11 17h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-      </span>
-      <span>ヨミト</span>
-    </a>
-    <div class="header-meta">
-      <a href="#how-it-works">仕組み</a>
-      <span class="privacy-pill" id="privacy-label">標準はオフライン翻訳</span>
-    </div>
+    <a class="brand" href="/">ヨミト</a>
+    <span class="privacy-label" id="privacy-label">オフライン翻訳</span>
   </header>
 
   <main>
-    <section class="hero" aria-labelledby="hero-title">
-      <p class="eyebrow">JAPANESE → ENGLISH + PRONUNCIATION</p>
-      <h1 id="hero-title">翻訳と、<span>読み。</span></h1>
-      <p class="hero-copy">英語だけでは伝わらない音も、カタカナでそばに。<br>発音記号から作る、確認しやすい翻訳サイトです。</p>
-    </section>
+    <div class="intro">
+      <h1>日本語を、英語に。</h1>
+      <p>英語の横に、カタカナ読みを。</p>
+    </div>
 
     <form id="translation-form" novalidate>
-      <section class="workspace" aria-label="翻訳ワークスペース">
-        <div class="panel source-panel">
+      <section class="workspace" aria-label="翻訳">
+        <div class="source-panel">
           <div class="panel-heading">
-            <div>
-              <span class="language-code">JA</span>
-              <h2>日本語</h2>
-            </div>
+            <h2><label for="source-text">日本語</label></h2>
             <span class="char-count"><span id="char-count">0</span> / 1,000</span>
           </div>
-          <label class="sr-only" for="source-text">翻訳する日本語</label>
-          <textarea id="source-text" maxlength="1000" required placeholder="例：明日の会議は午前10時に始まります。" spellcheck="false"></textarea>
-          <div class="samples" aria-label="例文">
-            <span>例文</span>
-            <button type="button" class="sample-chip" data-sample="明日の会議は午前10時に始まります。">会議の予定</button>
-            <button type="button" class="sample-chip" data-sample="図書館で新しい本を借りました。">日常の一文</button>
-            <button type="button" class="sample-chip" data-sample="この電車はニューヨークまで行きますか？">旅行で使う質問</button>
-          </div>
+          <textarea id="source-text" maxlength="1000" required placeholder="ここに日本語を入力" spellcheck="false"></textarea>
         </div>
 
-        <div class="flow-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </div>
+        <div class="flow-mark" aria-hidden="true">→</div>
 
-        <div class="panel output-panel" id="output-panel" aria-busy="false">
+        <div class="output-panel" id="output-panel" aria-busy="false">
           <div class="panel-heading">
-            <div>
-              <span class="language-code">EN</span>
-              <h2>英語 + カタカナ</h2>
-            </div>
+            <h2>英語</h2>
             <span class="voice-label">アメリカ英語</span>
           </div>
 
           <div class="output-empty" id="output-empty">
-            <span class="empty-illustration" aria-hidden="true">
-              <svg viewBox="0 0 64 64" fill="none"><path d="M14 16h36v27H30L20 51v-8h-6V16Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M23 26h18M23 33h11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="m46 10 2-5m5 9 5-2m-2 8h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-            </span>
-            <p>翻訳すると、英語とカタカナ読みが<br>ここに同時に表示されます。</p>
+            <p>翻訳すると、ここに表示されます。</p>
           </div>
 
           <div class="loading-state" id="loading-state" hidden>
-            <div class="skeleton skeleton-title"></div>
-            <div class="skeleton skeleton-line"></div>
-            <div class="skeleton skeleton-line short"></div>
-            <div class="skeleton skeleton-reading"></div>
-            <p>英語を翻訳し、発音を解析しています…</p>
+            <span class="spinner" aria-hidden="true"></span>
+            <p>翻訳中…</p>
           </div>
 
           <div class="output-result" id="output-result" hidden>
-            <div class="result-meta">
-              <span class="provider-badge" id="provider-badge"></span>
-              <span class="provider-privacy" id="provider-privacy"></span>
-            </div>
-            <div class="translation-block">
-              <div class="block-label">ENGLISH</div>
-              <p class="english-text" id="english-text" lang="en"></p>
-            </div>
+            <p class="english-text" id="english-text" lang="en"></p>
             <div class="reading-block">
-              <div class="block-label">カタカナ読み</div>
+              <span class="block-label">カタカナ読み</span>
               <p class="reading-text" id="reading-text"></p>
             </div>
             <div class="result-actions">
-              <button type="button" class="icon-button" data-copy="english" aria-label="英語をコピー">
+              <button type="button" class="icon-button" data-copy="english" aria-label="英語をコピー" title="英語をコピー">
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" stroke="currentColor" stroke-width="1.7"/></svg>
-                英語をコピー
               </button>
-              <button type="button" class="icon-button" data-copy="reading" aria-label="カタカナ読みをコピー">
+              <button type="button" class="icon-button" data-copy="reading" aria-label="カタカナ読みをコピー" title="読みをコピー">
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" stroke="currentColor" stroke-width="1.7"/></svg>
-                読みをコピー
               </button>
-              <button type="button" class="speak-button" id="speak-button" aria-label="英語の発音を再生" aria-pressed="false">
+              <button type="button" class="speak-button" id="speak-button" aria-label="英語の発音を再生" aria-pressed="false" title="発音を再生">
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 10v4h3l4 3V7L8 10H5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M15 9a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-                発音を再生
+                <span id="speak-label" class="sr-only">発音を再生</span>
               </button>
             </div>
           </div>
@@ -112,80 +73,31 @@
       </section>
 
       <div class="form-actions">
-        <p class="keyboard-hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> でも翻訳</p>
+        <p class="keyboard-hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd></p>
         <button class="translate-button" id="translate-button" type="submit" disabled>
           <span class="button-spinner" aria-hidden="true"></span>
           <span id="translate-button-label">翻訳する</span>
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
       </div>
       <p class="status-message" id="status-message" role="status" aria-live="polite"></p>
     </form>
 
     <details class="evidence" id="evidence" hidden>
-      <summary>
-        <span>読みの根拠を確認</span>
-        <span class="summary-note">IPA・変換状況・要確認語</span>
-      </summary>
+      <summary>発音の詳細</summary>
       <div class="evidence-body">
-        <div class="ipa-panel">
-          <div class="block-label">発音記号（IPA）</div>
+        <div class="evidence-row">
+          <span class="block-label">IPA</span>
           <code id="ipa-text" lang="en"></code>
-          <p id="pronunciation-engine"></p>
         </div>
-        <dl class="evidence-grid">
-          <div><dt>音素の変換</dt><dd id="coverage-status">—</dd></div>
-          <div><dt>未対応記号</dt><dd id="unsupported-status">—</dd></div>
-          <div><dt>近似した音</dt><dd id="approximate-status">—</dd></div>
-          <div><dt>辞書で要確認</dt><dd id="unknown-status">—</dd></div>
-          <div><dt>複数発音の語</dt><dd id="heteronym-status">—</dd></div>
-        </dl>
-        <div class="notice-box">
-          <strong>カタカナは音の目安です。</strong>
-          <p id="notice-text"></p>
-        </div>
-        <ul class="warning-list" id="warning-list"></ul>
+        <p class="notice-text" id="notice-text"></p>
+        <p class="engine-text" id="pronunciation-engine"></p>
+        <ul class="warning-list" id="warning-list" hidden></ul>
       </div>
     </details>
-
-    <section class="how-it-works" id="how-it-works" aria-labelledby="how-title">
-      <div class="section-heading">
-        <p class="eyebrow">HOW IT WORKS</p>
-        <h2 id="how-title">読みを、推測で終わらせない。</h2>
-      </div>
-      <div class="steps">
-        <article class="step-card">
-          <span class="step-number">01</span>
-          <h3>日本語を英語へ</h3>
-          <p>標準では Argos Translate の神経翻訳をサーバー内で実行。DeepL のAPIキーを設定すれば、高品質な翻訳に切り替えられます。</p>
-        </article>
-        <article class="step-card">
-          <span class="step-number">02</span>
-          <h3>英語を発音記号へ</h3>
-          <p>eSpeak NG がアメリカ英語の IPA を生成。つづりを直接カタカナにするのではなく、発音を経由します。</p>
-        </article>
-        <article class="step-card">
-          <span class="step-number">03</span>
-          <h3>音素をカタカナへ</h3>
-          <p>決定的な音素マップで変換。未対応の記号は黙って省略せず「〓」で表示し、再生・IPA・要確認語で確認できます。</p>
-        </article>
-      </div>
-    </section>
-
-    <aside class="accuracy-note">
-      <span class="accuracy-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M12 11v5m0-9v.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-      </span>
-      <div>
-        <h2>精度を「見える化」します</h2>
-        <p>翻訳・発音・カタカナ化には必ず誤りや近似が起こり得ます。ヨミトは100%保証を謳わず、発音の出典、未対応音、辞書にない語、文脈で変わる語を明示します。重要な文は音声とIPAを併せて確認してください。</p>
-      </div>
-    </aside>
   </main>
 
   <footer class="site-footer">
-    <span>ヨミト</span>
-    <p>標準設定では入力テキストを外部の翻訳サービスに送信しません。</p>
+    <span>標準設定では、入力は外部に送信されません。</span>
   </footer>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 </body>

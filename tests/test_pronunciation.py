@@ -22,3 +22,9 @@ def test_dictionary_flags_context_sensitive_words() -> None:
     result = PronunciationService().analyze("I read the record live.")
     assert {"read", "record", "live"}.issubset(result.heteronyms)
     assert result.reading == "アイ リード ザ レコード ライヴ。"
+
+
+def test_flap_and_abbreviation_reading() -> None:
+    result = PronunciationService().analyze("It is at 10 a.m.")
+    assert result.reading.startswith("イディ イズ")
+    assert "エイ エン" in result.reading

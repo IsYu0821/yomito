@@ -5,14 +5,15 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1 \
     HOST=0.0.0.0 \
     PORT=8000 \
-    ARGOS_PACKAGES_DIR=/data/argos
+    ARGOS_PACKAGES_DIR=/data/argos \
+    HF_HOME=/data/huggingface
 
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY app ./app
 COPY static ./static
-RUN mkdir -p /data/argos
-VOLUME ["/data/argos"]
+RUN mkdir -p /data/argos /data/huggingface
+VOLUME ["/data"]
 EXPOSE 8000
 CMD ["python", "-m", "app"]

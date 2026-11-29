@@ -46,8 +46,14 @@ def _get_helsinki_model() -> tuple[Any, Any]:
 
     with _HF_LOCK:
         if _hf_tokenizer is None or _hf_model is None:
-            _hf_tokenizer = AutoTokenizer.from_pretrained(_HF_MODEL_NAME)
-            _hf_model = AutoModelForSeq2SeqLM.from_pretrained(_HF_MODEL_NAME)
+            try:
+                _hf_tokenizer = AutoTokenizer.from_pretrained(_HF_MODEL_NAME, local_files_only=True)
+                _hf_model = AutoModelForSeq2SeqLM.from_pretrained(
+                    _HF_MODEL_NAME, local_files_only=True
+                )
+            except OSError:
+                _hf_tokenizer = AutoTokenizer.from_pretrained(_HF_MODEL_NAME)
+                _hf_model = AutoModelForSeq2SeqLM.from_pretrained(_HF_MODEL_NAME)
             _hf_model.eval()
         return _hf_tokenizer, _hf_model
 
@@ -59,7 +65,7 @@ def translate_with_helsinki(text: str) -> str:
     try:
         inputs = tokenizer(text, return_tensors="pt", truncation=True, max_length=512)
         with torch.no_grad():
-            output = model.generate(**inputs, max_new_tokens=256, num_beams=4)
+            output = model.generate(**inputs, max_new_tokens=256, num_beams=6)
         translated = tokenizer.decode(output[0], skip_special_tokens=True)
     except Exception as error:
         raise TranslationError("オフライン翻訳に失敗しました。") from error
