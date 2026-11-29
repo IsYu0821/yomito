@@ -115,7 +115,7 @@ def translate(
         raise HTTPException(status_code=413, detail="入力サイズが大きすぎます。")
     try:
         translated = translation_service.translate(payload.text)
-        pronunciation = pronunciation_service.analyze(translated.text)
+        pronunciation = pronunciation_service.analyze(translated.text, payload.text)
     except TranslationError as error:
         raise HTTPException(status_code=502, detail=str(error)) from error
     except PronunciationError as error:
@@ -157,7 +157,7 @@ def _build_warnings(
         warnings.append("英語の一部の音はカタカナで完全に再現できません。")
     if pronunciation.unknown_words:
         words = "、".join(pronunciation.unknown_words)
-        warnings.append(f"CMU辞書にない語（{words}）は、つづりからの推定発音です。")
+        warnings.append(f"CMU辞書にない語（{words}）は、つづり・固有名詞辞書から推定した発音です。")
     if pronunciation.heteronyms:
         words = "、".join(pronunciation.heteronyms)
         warnings.append(f"複数の発音がある語（{words}）は、文脈による確認をおすすめします。")

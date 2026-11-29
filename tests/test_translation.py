@@ -28,6 +28,7 @@ def settings(tmp_path: Path) -> Settings:
         deepl_api_key="test-key:fx",
         deepl_api_url=None,
         argos_packages_dir=tmp_path,
+        nllb_model_dir=tmp_path / "nllb",
         host="127.0.0.1",
         port=8000,
     )

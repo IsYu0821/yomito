@@ -14,6 +14,7 @@ class Settings:
     deepl_api_key: str | None
     deepl_api_url: str | None
     argos_packages_dir: Path
+    nllb_model_dir: Path
     host: str
     port: int
 
@@ -36,10 +37,16 @@ def load_settings() -> Settings:
     if not packages.is_absolute():
         packages = PROJECT_ROOT / packages
     os.environ["ARGOS_PACKAGES_DIR"] = str(packages)
+    model_dir = Path(
+        os.getenv("NLLB_MODEL_DIR", ".data/nllb-200-distilled-1.3B-ct2-int8")
+    ).expanduser()
+    if not model_dir.is_absolute():
+        model_dir = PROJECT_ROOT / model_dir
     return Settings(
         deepl_api_key=api_key,
         deepl_api_url=api_url,
         argos_packages_dir=packages,
+        nllb_model_dir=model_dir,
         host=os.getenv("HOST", "127.0.0.1"),
         port=int(os.getenv("PORT", "8000")),
     )

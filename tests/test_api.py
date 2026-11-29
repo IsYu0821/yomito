@@ -24,7 +24,7 @@ class FakeTranslationService:
 
 
 class FakePronunciationService:
-    def analyze(self, text: str) -> PronunciationResult:
+    def analyze(self, text: str, source: str | None = None) -> PronunciationResult:
         return PronunciationResult(
             ipa="həlˈoʊ, wˈɜːld!",
             reading="ハロー、 ワールド！",
@@ -94,7 +94,7 @@ def test_translation_error(client: TestClient) -> None:
 
 def test_pronunciation_error(client: TestClient) -> None:
     class ErrorPronunciationService(FakePronunciationService):
-        def analyze(self, text: str) -> PronunciationResult:
+        def analyze(self, text: str, source: str | None = None) -> PronunciationResult:
             raise PronunciationError("発音を解析できません。")
 
     app.dependency_overrides[get_pronunciation_service] = ErrorPronunciationService

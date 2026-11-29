@@ -26,5 +26,17 @@ def test_dictionary_flags_context_sensitive_words() -> None:
 
 def test_flap_and_abbreviation_reading() -> None:
     result = PronunciationService().analyze("It is at 10 a.m.")
-    assert result.reading.startswith("イディ イズ")
-    assert "エイ エン" in result.reading
+    assert result.reading == "イット イズ アット テン エーエム"
+
+
+def test_proper_noun_reading_uses_source_glossary() -> None:
+    result = PronunciationService().analyze(
+        "Taro Yamada met Hanako Suzuki in Shibuya, Tokyo.",
+        "山田太郎は東京の渋谷で鈴木花子に会いました。",
+    )
+    assert result.reading == "タロウ ヤマダ メット ハナコ スズキ イン シブヤ、 トーキョー。"
+
+
+def test_place_name_reading_uses_phrase_dictionary() -> None:
+    result = PronunciationService().analyze("Michael Smith lives in New York and Los Angeles.")
+    assert result.reading == "マイケル スミス ライヴズ イン ニューヨーク アンド ロサンゼルス。"
